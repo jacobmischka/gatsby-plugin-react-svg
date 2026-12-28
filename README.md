@@ -86,18 +86,36 @@ In styles file:
 }
 ```
 
-## Using with typescript
+## Using with TypeScript
 
-To use SVGs with Typescript, create a custom type definition like this:
+The webpack rule determines how the SVG loads. TypeScript also needs a
+declaration for the import. If you use the `.inline.svg` rule above, put
+this in `src/svg.d.ts`:
 
 ```typescript
-declare module "*.svg" {
-  const content: any;
-  export default content;
+declare module "*.inline.svg" {
+  import type { ComponentType, SVGProps } from "react";
+  const Icon: ComponentType<SVGProps<SVGSVGElement>>;
+  export default Icon;
 }
 ```
 
-Make sure the file is contained in your `tsconfig.json` `include`.
+Keep imports inside the declaration. Use `"*.svg"` instead if **all** of
+your SVGs are React components.
+
+If you see `TS2307` even though the site builds, check that the declaration
+**and the component importing the SVG** are part of the same TypeScript
+project. For example, a `tsconfig.json` at the project root can include both:
+
+```json
+{
+  "include": ["src/**/*"]
+}
+```
+
+Keep any other project paths you need. An `include` containing only
+`src/svg.d.ts` leaves the `.tsx` files out of the project. Run
+`npx tsc --noEmit --listFiles` to check which files are included.
 
 ### SVG-React-Loader options
 
